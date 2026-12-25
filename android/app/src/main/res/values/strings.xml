@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">OnSight</string>
+    <string name="title_activity_main">OnSight</string>
+    <string name="package_name">app.vizor.camera</string>
+    <string name="custom_url_scheme">app.vizor.camera</string>
+</resources>

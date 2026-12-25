@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#F4F1EA" />
+    <meta name="application-name" content="OnSight" />
+    <meta name="description" content="Minimalist viewfinder &amp; composition grid camera" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="OnSight" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>OnSight</title>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Top Bar: Horizontal Composition Guide Selector -->
+      <header class="top-bar" aria-label="Kompozisyon kılavuzları">
+        <nav class="guide-strip" id="guide-strip" role="tablist"></nav>
+      </header>
+
+      <!-- Center Area: Live Viewfinder + Dual-Layer Guide Canvas + Aspect Mask -->
+      <main class="stage-wrap" id="stage-wrap">
+        <div class="viewfinder-stage" id="viewfinder-stage">
+          <video
+            id="camera-video"
+            class="camera-video"
+            autoplay
+            playsinline
+            muted
+          ></video>
+
+          <!-- Empty / Fallback Viewfinder State -->
+          <div class="camera-fallback" id="camera-fallback" hidden>
+            <div class="fallback-inner">
+              <svg
+                class="fallback-icon"
+                viewBox="0 0 36 36"
+                fill="none"
+                aria-hidden="true"
+              >
+                <rect
+                  x="4"
+                  y="9"
+                  width="28"
+                  height="20"
+                  rx="2"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                />
+                <circle
+                  cx="18"
+                  cy="19"
+                  r="5.5"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                />
+                <path
+                  d="M13 9L15 6H21L23 9"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                />
+                <line
+                  x1="6"
+                  y1="31"
+                  x2="30"
+                  y2="7"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                />
+              </svg>
+              <p class="fallback-title" id="fallback-title">Kamera bağlanamadı</p>
+              <p class="fallback-sub" id="fallback-sub">
+                Kamera izni gerekli veya bu cihazda kamera bulunamadı.
+              </p>
+              <button
+                type="button"
+                class="fallback-retry"
+                id="btn-retry-camera"
+              >
+                Tekrar Dene
+              </button>
+            </div>
+          </div>
+
+          <!-- Soft #F4F1EA Aspect Mask + Dual-Layer Composition Guide Canvas -->
+          <canvas
+            id="overlay-canvas"
+            class="overlay-canvas"
+            aria-hidden="true"
+          ></canvas>
+
+          <!-- Tap-to-focus Reticle -->
+          <div class="focus-reticle" id="focus-reticle" hidden></div>
+
+          <!-- Subtle White Shutter Flash -->
+          <div class="shutter-flash" id="shutter-flash"></div>
+        </div>
+      </main>
+
+      <!-- Bottom Bar: Clean/Lined Toggle + Thumbnail / Shutter / Aspect Ratio -->
+      <footer class="bottom-bar">
+        <div
+          class="capture-mode-row"
+          role="radiogroup"
+          aria-label="Kayıt modu"
+        >
+          <button
+            type="button"
+            class="mode-toggle-btn is-active"
+            id="mode-clean"
+            data-mode="clean"
+            role="radio"
+            aria-checked="true"
+          >
+            Temiz
+          </button>
+          <span class="mode-divider" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="mode-toggle-btn"
+            id="mode-lined"
+            data-mode="lined"
+            role="radio"
+            aria-checked="false"
+          >
+            Çizgili
+          </button>
+        </div>
+
+        <div class="controls-row">
+          <!-- Left: Last Captured Photo Thumbnail -->
+          <div class="control-slot control-slot-left">
+            <button
+              type="button"
+              class="thumb-btn"
+              id="btn-thumb"
+              aria-label="Son fotoğrafı aç"
+              disabled
+            >
+              <img id="thumb-img" class="thumb-img" alt="Son çekim" hidden />
+              <span class="thumb-placeholder" id="thumb-placeholder" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect
+                    x="3.5"
+                    y="3.5"
+                    width="17"
+                    height="17"
+                    rx="1.5"
+                    stroke="currentColor"
+                    stroke-width="1.15"
+                  />
+                  <circle cx="9" cy="9" r="1.4" stroke="currentColor" stroke-width="1.1" />
+                  <path
+                    d="M4 17.5L9.5 12.5L13.5 16L16.5 13.5L20 17"
+                    stroke="currentColor"
+                    stroke-width="1.1"
+                  />
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <!-- Center: Minimalist Circular Shutter -->
+          <div class="control-slot control-slot-center">
+            <button
+              type="button"
+              class="shutter-btn"
+              id="btn-shutter"
+              aria-label="Fotoğraf çek"
+            >
+              <span class="shutter-ring">
+                <span class="shutter-core"></span>
+              </span>
+            </button>
+          </div>
+
+          <!-- Right: Aspect Ratio Selector -->
+          <div class="control-slot control-slot-right">
+            <button
+              type="button"
+              class="ratio-btn"
+              id="btn-ratio"
+              aria-label="Format seçici"
+            >
+              <span class="ratio-value" id="ratio-value">4:3</span>
+              <span class="ratio-dots" id="ratio-dots" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Permission Prompt Overlay (Clean TR/EN message on first ask if needed) -->
+      <div class="permission-sheet" id="permission-sheet" hidden>
+        <div class="permission-card">
+          <h1 class="permission-title">OnSight</h1>
+          <p class="permission-body">
+            Canlı vizör ve fotoğrafları galeriye (<code>DCIM/OnSight</code>) kaydetmek için kamera izni gerekir.
+          </p>
+          <p class="permission-body-en">
+            Camera permission is required for the live viewfinder and saving photos to <code>DCIM/OnSight</code>.
+          </p>
+          <button type="button" class="permission-cta" id="btn-grant-permission">
+            Kamerayı Başlat
+          </button>
+        </div>
+      </div>
+
+      <!-- Fullscreen Photo Preview Modal -->
+      <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Fotoğraf önizleme">
+        <div class="lightbox-top">
+          <span class="lightbox-meta" id="lightbox-meta"></span>
+          <button type="button" class="lightbox-icon-btn" id="btn-lightbox-close" aria-label="Kapat">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.2" />
+            </svg>
+          </button>
+        </div>
+        <div class="lightbox-stage">
+          <img id="lightbox-img" class="lightbox-img" alt="Çekilen fotoğraf" />
+        </div>
+        <div class="lightbox-bottom">
+          <button type="button" class="lightbox-action" id="btn-lightbox-share">
+            Paylaş
+          </button>
+          <button type="button" class="lightbox-action" id="btn-lightbox-download">
+            İndir
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle Toast Notification -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

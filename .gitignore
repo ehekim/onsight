@@ -1,0 +1,18 @@
+# Dependencies & Web Build
+node_modules/
+dist/
+*.local
+
+# Android / Gradle Build Artifacts
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

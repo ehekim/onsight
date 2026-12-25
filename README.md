@@ -21,6 +21,15 @@ Built around a single-screen Sanzo Wada (`#F4F1EA` paper, `#1F1D1A` graphite) an
 - **Gallery Output:** Saves full-resolution cropped JPEGs directly to **`DCIM/OnSight`** on Android via `MediaStore`.
 - **Desktop / No-Camera Fallback:** Renders a calm `#EAE5D9` empty viewfinder state instead of a black screen so guides and framing remain inspectable.
 
+## Download (APK / Releases)
+
+Prebuilt Android APK binaries are not committed to git; download packaged builds from **[GitHub Releases](https://github.com/ehekim/onsight/releases)** (or from the `Build Android Debug APK` GitHub Actions workflow artifacts).
+
+## Setup & Secrets Note
+
+- OnSight runs 100% locally on-device with **zero API keys, accounts, or cloud secrets** required.
+- Local environment/signing/binary files (`.env`, `.dev.vars`, `*.apk`, `*.keystore`) should never be committed to git.
+
 ## Development
 
 ```bash
